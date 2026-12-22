@@ -7,7 +7,7 @@ def rollout(system, trie, rng, epsilon=0.0, deterministic=False):
     observations, states, actions, masks, old_logs, next_nodes = ([], [], [], [], [], [])
     device = next(system.parameters()).device
     if system.algorithm == 'hymod':
-        raise ValueError('HyMOD 必须使用 rollout_sequential_hymod。')
+        raise ValueError('HyMOD must use rollout_sequential_hymod.')
     actor = system.algorithm == 'mappo'
     for _ in range(trie.rounds):
         obs, state = trie.state(node)
@@ -46,7 +46,7 @@ def best_feasible_single(env, node, local_q):
     """Return (agent, model_action), maximizing raw local Q over legal pairs."""
     feasible = env.legal_actions(node)
     if not feasible:
-        raise RuntimeError('没有可选的合法单动作。')
+        raise RuntimeError('No valid single action is available.')
     return max(feasible, key=lambda pair: float(local_q[pair[0], pair[1]]))
 
 
