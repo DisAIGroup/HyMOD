@@ -12,7 +12,7 @@ def make_plans(scenario, data, count=512, seed=0):
         size = None if scenario.capacities is None else scenario.capacities[i]
         groups = [group for group in data.groups(gpu, size) if not Counter(group) - total]
         if not groups:
-            raise MissingData(f'{gpu} 的数据无法放入这个场景的model。')
+            raise MissingData(f'The data for {gpu} cannot accommodate the models in this scenario.')
         vectors = np.array([[Counter(group)[x] for x in types] for group in groups], dtype=np.int64)
         options.append((groups, vectors))
     n = len(options)
@@ -58,7 +58,7 @@ def make_plans(scenario, data, count=512, seed=0):
         if len(plans) >= count:
             break
     if not plans:
-        raise MissingData('当前吞吐量数据无法分配完这个场景的所有model。')
+        raise MissingData('The available throughput data is insufficient to allocate all models in this scenario.')
     return list(plans.values())
 
 class Environment:
