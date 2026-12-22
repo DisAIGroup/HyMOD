@@ -30,6 +30,3 @@ Per-episode throughput values are written to `results/<scenario>/<algorithm>/tra
 
 # 
 
-## Figures
-
-The `plot/` directory contains MATLAB functions for generating the evaluation figures. See `plot/README.md` for the available scripts.
