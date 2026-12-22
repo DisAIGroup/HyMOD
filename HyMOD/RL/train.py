@@ -18,7 +18,7 @@ def train(scenario, data, env, algorithm, args):
     output = Path(args.output) / scenario.name / ALGORITHMS[algorithm]
     training_file = output / 'training.txt'
     if training_file.exists():
-        raise FileExistsError(f'{training_file} 已存在，请用 --output 选择新的保存目录。')
+        raise FileExistsError(f'{training_file} already exists. Use --output to specify a new output directory.')
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
     random.seed(args.seed)
@@ -61,32 +61,32 @@ def train(scenario, data, env, algorithm, args):
                 print(f"{scenario.name} {ALGORITHMS[algorithm]} {episode + 1}/{args.episodes}  {np.mean(recent):.3f}", flush=True)
 
 def main():
-    parser = argparse.ArgumentParser(description='HyMOD、QMIX、MAPPO、VDN、IQL训练')
-    parser.add_argument('--scenario', choices=[*SCENARIOS, 'all'], default='5x3', help='选择场景，all 表示六个场景')
-    parser.add_argument('--algorithm', type=str.lower, choices=[*ALGORITHMS, 'all'], default='all', help='选择算法，默认全部五种')
-    parser.add_argument('--data-dir', required=True, help='吞吐量JSON所在的目录')
-    parser.add_argument('--episodes', required=True, type=int, help='训练轮数')
-    parser.add_argument('--device', default='cpu', help='cpu 或 cuda:0')
-    parser.add_argument('--output', default='results', help='结果保存目录')
-    parser.add_argument('--lr', type=float, default=0.0003, help='学习率')
-    parser.add_argument('--hidden', type=int, default=32, help='QMIX、VDN、IQL的隐藏层大小')
-    parser.add_argument('--batch-size', type=int, default=8, help='每次更新使用多少条训练记录')
-    parser.add_argument('--reward-scale', type=float, default=10000.0, help='训练时的奖励归一化，不改变TXT里的数值')
-    parser.add_argument('--epsilon-end', type=float, default=0.01, help='最后一轮的探索概率')
-    parser.add_argument('--plans', type=int, default=512, help='QMIX、MAPPO、VDN、IQL 的部署方案采样数量')
-    parser.add_argument('--hymod-hidden', type=int, default=64, help='HyMOD的GRU和超网络隐藏层大小')
-    parser.add_argument('--td-lambda', type=float, default=0.8, help='HyMOD多步回报系数')
-    parser.add_argument('--target-tau', type=float, default=0.02, help='HyMOD目标网络更新比例')
-    parser.add_argument('--seed', type=int, default=0, help='随机种子')
+    parser = argparse.ArgumentParser(description='Training HyMOD, QMIX, MAPPO, VDN, and IQL')
+    parser.add_argument('--scenario', choices=[*SCENARIOS, 'all'], default='5x3', help='Select a scenario; all represents all six scenarios')
+    parser.add_argument('--algorithm', type=str.lower, choices=[*ALGORITHMS, 'all'], default='all', help='Select an algorithm; defaults to all five algorithms')
+    parser.add_argument('--data-dir', required=True, help='Directory containing the throughput JSON files')
+    parser.add_argument('--episodes', required=True, type=int, help='Number of training episodes')
+    parser.add_argument('--device', default='cpu', help='cpu or cuda:0')
+    parser.add_argument('--output', default='results', help='Output directory for saving results')
+    parser.add_argument('--lr', type=float, default=0.0003, help='Learning rate')
+    parser.add_argument('--hidden', type=int, default=32, help='Hidden layer size for QMIX, VDN, and IQL')
+    parser.add_argument('--batch-size', type=int, default=8, help='Number of training samples used per update')
+    parser.add_argument('--reward-scale', type=float, default=10000.0, help='Reward normalization factor during training; does not affect the values in the TXT files')
+    parser.add_argument('--epsilon-end', type=float, default=0.01, help='Exploration probability in the final episode')
+    parser.add_argument('--plans', type=int, default=512, help='Number of deployment configurations sampled for QMIX, MAPPO, VDN, and IQL')
+    parser.add_argument('--hymod-hidden', type=int, default=64, help='Hidden layer size of the GRU and hypernetwork in HyMOD')
+    parser.add_argument('--td-lambda', type=float, default=0.8, help='Multi-step return coefficient for HyMOD')
+    parser.add_argument('--target-tau', type=float, default=0.02, help='Target network update rate for HyMOD')
+    parser.add_argument('--seed', type=int, default=0, help='Random seed')
     args = parser.parse_args()
     if min(args.episodes, args.hidden, args.hymod_hidden, args.batch_size, args.plans) < 1 or args.batch_size > 2048:
-        parser.error('轮数、隐藏层和批量大小需要为正数；批量大小不能超过2048。')
+        parser.error('The number of episodes, hidden layer sizes, and batch size must be positive; batch size must not exceed 2048.')
     if not np.isfinite(args.lr) or args.lr <= 0 or (not np.isfinite(args.reward_scale)) or (args.reward_scale <= 0):
-        parser.error('学习率和奖励归一化系数需要为正数。')
+        parser.error('The learning rate and reward normalization factor must be positive.')
     if not 0 <= args.epsilon_end <= 1 or args.seed < 0:
-        parser.error('探索概率应在0到1之间，随机种子不能为负数。')
+        parser.error('The exploration probability must be between 0 and 1, and the random seed must be non-negative.')
     if not 0 <= args.td_lambda <= 1 or not 0 < args.target_tau <= 1:
-        parser.error('td-lambda需要在0到1之间，target-tau需要大于0且不超过1。')
+        parser.error('td-lambda must be between 0 and 1, and target-tau must be greater than 0 and no greater than 1.')
     torch.set_num_threads(1)
     if args.device.isdigit():
         args.device = 'cuda:' + args.device
