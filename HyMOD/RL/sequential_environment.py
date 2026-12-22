@@ -42,7 +42,7 @@ class SequentialEnvironment:
                 value = float(data.table(gpu, len(group))[tuple(sorted(group))])
                 unique[vector] = (tuple(sorted(group)), value)
             if not unique:
-                raise MissingData(f'{gpu} 没有与当前场景匹配的完整部署组合。')
+                raise MissingData(f'No complete deployment configuration matching the current scenario is available for {gpu}.')
             self.group_lists.append(tuple(item[0] for item in unique.values()))
             self.group_vectors.append(tuple(unique.keys()))
             self.group_values.append(dict((vec, val[1]) for vec, val in unique.items()))
@@ -55,11 +55,11 @@ class SequentialEnvironment:
             self.capacities = np.array(scenario.capacities, dtype=np.float32)
             self.rounds = int(max(scenario.capacities))
             if sum(scenario.capacities) != self.total_count:
-                raise ValueError('固定GPU容量之和与模型数量不一致。')
+                raise ValueError('The sum of fixed GPU capacities does not match the number of models.')
         self.max_steps = self.rounds * self.n
         self.initial_node = (tuple([0] * (self.n * self.type_count)), 0, 0, 0)
         if not self._can_finish(self.initial_node[0], 0):
-            raise MissingData('当前吞吐量JSON中找不到合法的完整部署方案。')
+            raise MissingData('No valid complete deployment configuration found in the current throughput JSON file.')
 
     def _counts(self, flat):
         return tuple(flat[i*self.type_count:(i+1)*self.type_count] for i in range(self.n))
@@ -127,7 +127,7 @@ class SequentialEnvironment:
 
     def step(self, node, agent, action):
         if (agent, action) not in self.legal_actions(node):
-            raise ValueError(f'非法单动作: GPU={agent}, action={action}, step={node[-1]}')
+            raise ValueError(f'Invalid single action: GPU={agent}, action={action}, step={node[-1]}')
         flat, acted, closed, step_index = node
         flat = list(flat)
         if action == self.noop:
@@ -155,7 +155,7 @@ class SequentialEnvironment:
     def outcome(self, node):
         flat, _, _, _ = node
         if self.legal_actions(node):
-            raise ValueError('尚未完成全部调度步骤。')
+            raise ValueError('Not all scheduling steps have been completed.')
         counts = self._counts(flat)
         groups = [[x for a, number in enumerate(row) for x in [self.model_types[a]]*number]
                   for row in counts]
